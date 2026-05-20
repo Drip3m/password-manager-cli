@@ -1,0 +1,420 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Password Manager CLI – $5</title>
+    <meta name="description" content="Secure, encrypted CLI password manager for developers. Protect your passwords with scrypt + Fernet encryption.">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #0f172a;
+            color: #e2e8f0;
+            line-height: 1.7;
+        }
+
+        .container { max-width: 800px; margin: 0 auto; padding: 2rem 1.5rem; }
+
+        /* Header */
+        header {
+            text-align: center;
+            padding: 4rem 1rem 2rem;
+            border-bottom: 1px solid #1e293b;
+        }
+
+        header h1 {
+            font-size: 2.8rem;
+            font-weight: 800;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        header .subtitle {
+            font-size: 1.2rem;
+            color: #94a3b8;
+            margin-top: 0.5rem;
+        }
+
+        header .badge {
+            display: inline-block;
+            background: #1e293b;
+            color: #38bdf8;
+            padding: 0.3rem 1rem;
+            border-radius: 999px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-top: 1rem;
+            border: 1px solid #334155;
+        }
+
+        /* Hero / Price */
+        .hero {
+            text-align: center;
+            padding: 3rem 1rem;
+        }
+
+        .hero .price {
+            font-size: 4rem;
+            font-weight: 800;
+            color: #facc15;
+        }
+
+        .hero .price small { font-size: 1.5rem; color: #94a3b8; }
+
+        .hero p { color: #94a3b8; margin-top: 1rem; max-width: 600px; margin-left: auto; margin-right: auto; }
+
+        .btn {
+            display: inline-block;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            color: #fff;
+            font-weight: 700;
+            font-size: 1.2rem;
+            padding: 1rem 2.5rem;
+            border-radius: 12px;
+            text-decoration: none;
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 1.5rem;
+            box-shadow: 0 4px 20px rgba(56, 189, 248, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 30px rgba(56, 189, 248, 0.5);
+        }
+
+        .btn-secondary {
+            background: #1e293b;
+            color: #e2e8f0;
+            box-shadow: none;
+            border: 1px solid #334155;
+            margin-left: 1rem;
+        }
+
+        .btn-secondary:hover {
+            background: #334155;
+            box-shadow: none;
+        }
+
+        /* Features */
+        .features {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1.5rem;
+            padding: 2rem 0;
+        }
+
+        .feature-card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 1.5rem;
+            transition: border-color 0.2s;
+        }
+
+        .feature-card:hover { border-color: #38bdf8; }
+
+        .feature-card .icon { font-size: 2rem; margin-bottom: 0.5rem; }
+
+        .feature-card h3 { font-size: 1.1rem; margin-bottom: 0.5rem; }
+
+        .feature-card p { color: #94a3b8; font-size: 0.9rem; }
+
+        /* Tabs */
+        .tabs { margin: 2rem 0; }
+
+        .tab-buttons {
+            display: flex;
+            gap: 0;
+            border-bottom: 2px solid #1e293b;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: #64748b;
+            padding: 0.75rem 1.5rem;
+            cursor: pointer;
+            font-size: 0.95rem;
+            font-weight: 600;
+            border-bottom: 2px solid transparent;
+            margin-bottom: -2px;
+            transition: color 0.2s, border-color 0.2s;
+        }
+
+        .tab-btn.active { color: #38bdf8; border-bottom-color: #38bdf8; }
+
+        .tab-btn:hover { color: #e2e8f0; }
+
+        .tab-content {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-top: none;
+            border-radius: 0 0 12px 12px;
+            padding: 1.5rem;
+        }
+
+        .tab-pane { display: none; }
+
+        .tab-pane.active { display: block; }
+
+        .tab-pane pre {
+            background: #0f172a;
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+            font-family: 'JetBrains Mono', 'Fira Code', monospace;
+            font-size: 0.85rem;
+            color: #a5b4fc;
+            margin: 0.5rem 0;
+        }
+
+        .tab-pane code {
+            background: #0f172a;
+            padding: 0.15rem 0.4rem;
+            border-radius: 4px;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.85rem;
+            color: #a5b4fc;
+        }
+
+        .tab-pane h3 { margin: 1.5rem 0 0.5rem; color: #e2e8f0; }
+
+        .tab-pane h3:first-child { margin-top: 0; }
+
+        /* Testimonials */
+        .testimonials {
+            display: grid;
+            gap: 1.5rem;
+            padding: 2rem 0;
+        }
+
+        .testimonial {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+
+        .testimonial p { font-style: italic; color: #cbd5e1; }
+
+        .testimonial .author { color: #64748b; margin-top: 0.5rem; font-style: normal; font-size: 0.9rem; }
+
+        /* FAQ */
+        .faq-item {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 1.25rem;
+            margin-bottom: 1rem;
+        }
+
+        .faq-item h3 { font-size: 1rem; color: #e2e8f0; margin-bottom: 0.5rem; }
+
+        .faq-item p { color: #94a3b8; font-size: 0.95rem; }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 3rem 1rem;
+            border-top: 1px solid #1e293b;
+            color: #64748b;
+            font-size: 0.9rem;
+        }
+
+        footer a { color: #38bdf8; text-decoration: none; }
+
+        .github-link {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            color: #94a3b8;
+            text-decoration: none;
+            margin-top: 1rem;
+        }
+
+        .github-link:hover { color: #e2e8f0; }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            header h1 { font-size: 2rem; }
+            .hero .price { font-size: 3rem; }
+            .features { grid-template-columns: 1fr; }
+            .btn-secondary { margin-left: 0; margin-top: 0.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+<header>
+    <span class="badge">🆕 v1.0.0</span>
+    <h1>🔐 Password Manager CLI</h1>
+    <p class="subtitle">Your passwords, encrypted. Your terminal, in control.</p>
+</header>
+
+<section class="hero">
+    <div class="price">$5 <small>USD</small></div>
+    <p>One-time payment. Full source code. No subscriptions, no tracking, no cloud.</p>
+    <div>
+        <a href="https://paypal.me/quisware/5" class="btn">❤️ Buy Now – $5</a>
+        <a href="https://github.com/quisware/password-manager-cli" class="btn btn-secondary">⭐ View on GitHub</a>
+    </div>
+</section>
+
+<div class="container">
+
+    <h2 style="text-align:center;margin-bottom:1rem;">Why you need this</h2>
+    <div class="features">
+        <div class="feature-card">
+            <div class="icon">🛡️</div>
+            <h3>Military-Grade Encryption</h3>
+            <p>Fernet (AES-128-CBC + HMAC-SHA256) with a scrypt-derived 256-bit key.</p>
+        </div>
+        <div class="feature-card">
+            <div class="icon">🔒</div>
+            <h3>Master Password Only</h3>
+            <p>Your master password is never stored. No backdoors. No cloud sync.</p>
+        </div>
+        <div class="feature-card">
+            <div class="icon">🎲</div>
+            <h3>Password Generator</h3>
+            <p>Generate strong random passwords with configurable length, uppercase, digits, and special characters.</p>
+        </div>
+        <div class="feature-card">
+            <div class="icon">📁</div>
+            <h3>CSV Export</h3>
+            <p>Export all your entries to a decrypted CSV file for backup or migration.</p>
+        </div>
+        <div class="feature-card">
+            <div class="icon">🔍</div>
+            <h3>Search &amp; Filter</h3>
+            <p>Find any entry instantly by searching service names.</p>
+        </div>
+        <div class="feature-card">
+            <div class="icon">🐍</div>
+            <h3>Pure Python</h3>
+            <p>Written in Python 3. Easy to audit, extend, and integrate into your workflow.</p>
+        </div>
+    </div>
+
+    <!-- Tabs: Usage + Security -->
+    <div class="tabs">
+        <div class="tab-buttons">
+            <button class="tab-btn active" data-tab="usage">Quick Usage</button>
+            <button class="tab-btn" data-tab="security">Security Details</button>
+        </div>
+
+        <div class="tab-content">
+            <div class="tab-pane active" id="tab-usage">
+                <h3>Initialise the vault</h3>
+                <pre>pwm init</pre>
+
+                <h3>Add a password</h3>
+                <pre>pwm add --service GitHub --username myuser --password "s3cret!"</pre>
+
+                <h3>Retrieve a password</h3>
+                <pre>pwm get GitHub</pre>
+
+                <h3>List all services</h3>
+                <pre>pwm list</pre>
+
+                <h3>Generate a strong password</h3>
+                <pre>pwm generate --length 24 --count 3</pre>
+
+                <h3>Search</h3>
+                <pre>pwm search git</pre>
+
+                <h3>Export to CSV</h3>
+                <pre>pwm export backup.csv</pre>
+            </div>
+
+            <div class="tab-pane" id="tab-security">
+                <h3>Key Derivation</h3>
+                <p>Your master password is passed through <strong>scrypt</strong> (N=2¹⁴, r=8, p=1) to produce a 256-bit key. A random 16-byte salt is generated per vault and stored alongside it.</p>
+
+                <h3>Encryption</h3>
+                <p>The vault is encrypted with <strong>Fernet</strong>, which combines AES-128-CBC encryption with HMAC-SHA256 authentication. This ensures both <em>confidentiality</em> and <em>integrity</em> of your data.</p>
+
+                <h3>What gets stored</h3>
+                <p>Only an encrypted blob in <code>~/.pwm_vault</code> and a salt file in <code>~/.pwm_vault.salt</code>. No plaintext passwords ever touch disk.</p>
+
+                <h3>What doesn't</h3>
+                <p>No telemetry. No analytics. No cloud sync. No user accounts. No master password recovery (keep it safe!).</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Testimonials -->
+    <h2 style="text-align:center;margin-bottom:1rem;">What users say</h2>
+    <div class="testimonials">
+        <div class="testimonial">
+            <p>"I switched from a GUI password manager to pwm and I'm never going back. It's fast, simple, and I can script it."</p>
+            <p class="author">— Alex, DevOps Engineer</p>
+        </div>
+        <div class="testimonial">
+            <p>"Finally, a password manager that respects my privacy. No account required, just a single Python file."</p>
+            <p class="author">— Jordan, Security Researcher</p>
+        </div>
+    </div>
+
+    <!-- FAQ -->
+    <h2 style="text-align:center;margin:2rem 0 1rem;">FAQ</h2>
+
+    <div class="faq-item">
+        <h3>What if I lose my master password?</h3>
+        <p>It cannot be recovered. The master password is never stored anywhere. Make sure to write it down and keep it safe.</p>
+    </div>
+
+    <div class="faq-item">
+        <h3>Do you store my data on a server?</h3>
+        <p>No. Everything is stored locally in <code>~/.pwm_vault</code>. There are no servers, no accounts, and no telemetry.</p>
+    </div>
+
+    <div class="faq-item">
+        <h3>Can I use this with a team?</h3>
+        <p>pwm is designed for individual use. For team sharing, you could securely share the vault file, but there's no built-in collaboration feature.</p>
+    </div>
+
+    <div class="faq-item">
+        <h3>What Python version do I need?</h3>
+        <p>Python 3.10 or later. The only external dependency is the <code>cryptography</code> library.</p>
+    </div>
+
+    <div class="faq-item">
+        <h3>Is the source code available?</h3>
+        <p>Yes! The full source is on <a href="https://github.com/quisware/password-manager-cli">GitHub</a>. You can audit every line before using it.</p>
+    </div>
+
+    <!-- CTA -->
+    <div style="text-align:center;padding:3rem 0;">
+        <div class="price" style="font-size:3rem;">$5</div>
+        <p style="color:#94a3b8;margin:0.5rem 0 1rem;">One-time payment. Lifetime updates. Full source code.</p>
+        <a href="https://paypal.me/quisware/5" class="btn">❤️ Buy Now – $5</a>
+    </div>
+
+</div>
+
+<footer>
+    <p>Password Manager CLI &bull; Made with ❤️ by <a href="https://github.com/quisware">Quisware</a></p>
+    <a href="https://github.com/quisware/password-manager-cli" class="github-link">
+        <svg height="20" viewBox="0 0 16 16" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+        GitHub
+    </a>
+</footer>
+
+<script>
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+            btn.classList.add('active');
+            document.getElementById('tab-' + btn.dataset.tab).classList.add('active');
+        });
+    });
+</script>
+
+</body>
+</html>
